@@ -1,0 +1,94 @@
+Start: 
+Services: Start postgresql-x6416 - PostgreSQL Server 16
+Root Folder: .\dev-start.ps1
+
+
+
+
+
+#npm package authorization#
+That error comes from PowerShell’s execution policy. By default, it blocks running scripts like npm.ps1. There are a few ways to fix this. The easiest is to temporarily allow scripts in your current PowerShell session.
+Run this command in the same PowerShell window:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+-Scope Process makes the change temporary (only for this session).
+-ExecutionPolicy Bypass allows scripts like npm.ps1 to run.
+After that, try:
+
+npm -v
+It should display your npm version.
+
+To permanently allow running scripts for npm (and other PowerShell scripts) without fully disabling security, you can change your user-level execution policy. Here’s how:
+Open PowerShell as Administrator:
+Press Win + S, type PowerShell, right-click, and choose Run as administrator.
+Set the execution policy for your user:
+
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+Explanation:
+-Scope CurrentUser → only affects your user account, not the whole system.
+-ExecutionPolicy RemoteSigned → allows running scripts you wrote locally and requires downloaded scripts to be signed. Safe and standard.
+Confirm the change by typing Y and pressing Enter.
+Verify the policy:
+
+Get-ExecutionPolicy -Scope CurrentUser
+
+It should return RemoteSigned.
+After this, you should be able to run npm -v or any npm commands in PowerShell without errors.
+
+
+*****.\dev-start.ps1
+
+
+Each lives in its own environment (npm vs Python venv)
+#frontend#
+npm create vite@latest frontend
+cd frontend
+npm install
+npm install axios react-router-dom
+npx vite --version
+npm install vite eslint @vitejs/plugin-react -D
+npm run dev
+
+setup-frontend.ps1 in your frontend folder and run it in PowerShell
+How to run:
+Open PowerShell in the frontend folder.
+Run:
+
+.\setup-frontend.ps1
+
+This will:
+Create a local npm-global folder.
+Configure npm to use it (no global AppData issues).
+Install all packages from package.json.
+Install Vite, ESLint, and the React plugin locally.
+Update your PATH for the session so npx vite works.
+After it finishes, just run:
+npm run dev
+… and your frontend should start on the default port.
+
+
+
+#backend#
+python -m venv venv
+ls venv
+.\venv\Scripts\Activate.ps1
+confirm with where python
+where python
+pip install fastapi uvicorn sqlalchemy psycopg2-binary python-dotenv pip install alembic pydantic-settings
+pip freeze > requirements.txt    pip install -r requirements.txt or(python -m pip install -r requirements.txt)
+uvicorn app.main:app --reload
+
+
+cd backend     .\venv\Scripts\Activate.ps1     uvicorn app.main:app --reload
+
+
+What CORS is doing 
+CORS tells your backend:
+“It’s okay for requests to come from my frontend running on another port (like Vite on localhost:5173).”
+Without this, your browser will block API calls.
+
+Check that server is running: In PowerShell Get-Service | Where-Object { $_.Name -like "*postgres*" }
+
+
